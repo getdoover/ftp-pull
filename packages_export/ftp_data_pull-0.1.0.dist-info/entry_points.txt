@@ -1,0 +1,2 @@
+[console_scripts]
+export-config = ftp_data_pull.app_config:export

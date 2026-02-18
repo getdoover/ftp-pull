@@ -11,7 +11,7 @@
         "depends_on": [],
         "owner_org_key": null,
         "owner_org_id": null,
-        "icon_url": "",
+        "icon_url": "https://cdn-icons-png.flaticon.com/512/11659/11659344.png",
         "banner_url": "",
         "handler": "src.ftp_data_pull",
         "lambda_config": {
@@ -26,27 +26,11 @@
             "title": "Application Config",
             "type": "object",
             "properties": {
-                "dv_proc_subscriptions": {
-                    "title": "Channel Subscription",
-                    "x-name": "dv_proc_subscriptions",
-                    "x-hidden": false,
-                    "type": "string",
-                    "description": "The name of the channel to subscribe to"
-                },
-                "dv_proc_schedules": {
-                    "title": "Schedule",
-                    "x-name": "dv_proc_schedules",
-                    "x-hidden": false,
-                    "format": "doover-schedule",
-                    "type": "string",
-                    "description": "Specify a schedule to run this task."
-                },
                 "ftp_host": {
                     "title": "FTP Host",
                     "x-name": "ftp_host",
                     "x-hidden": false,
-                    "type": "string",
-                    "description": "FTP server hostname or IP address"
+                    "type": "string"
                 },
                 "ftp_port": {
                     "title": "FTP Port",
@@ -69,16 +53,16 @@
                     "type": "string",
                     "default": ""
                 },
-                "ftp_use_tls": {
+                "use_ftp/tls": {
                     "title": "Use FTP/TLS",
-                    "x-name": "ftp_use_tls",
+                    "x-name": "use_ftp/tls",
                     "x-hidden": false,
                     "type": "boolean",
                     "default": false
                 },
-                "ftp_passive": {
+                "passive_mode": {
                     "title": "Passive Mode",
-                    "x-name": "ftp_passive",
+                    "x-name": "passive_mode",
                     "x-hidden": false,
                     "type": "boolean",
                     "default": true
@@ -87,8 +71,7 @@
                     "title": "File Path",
                     "x-name": "file_path",
                     "x-hidden": false,
-                    "type": "string",
-                    "description": "Path to file on the FTP server"
+                    "type": "string"
                 },
                 "csv_delimiter": {
                     "title": "CSV Delimiter",
@@ -97,16 +80,16 @@
                     "type": "string",
                     "default": ","
                 },
-                "csv_has_header": {
+                "csv_has_header_row": {
                     "title": "CSV Has Header Row",
-                    "x-name": "csv_has_header",
+                    "x-name": "csv_has_header_row",
                     "x-hidden": false,
                     "type": "boolean",
                     "default": true
                 },
-                "csv_skip_rows": {
+                "skip_rows": {
                     "title": "Skip Rows",
-                    "x-name": "csv_skip_rows",
+                    "x-name": "skip_rows",
                     "x-hidden": false,
                     "type": "integer",
                     "default": 0
@@ -130,7 +113,6 @@
                     "x-name": "column_mappings",
                     "x-hidden": false,
                     "type": "array",
-                    "description": "Map CSV columns to Doover tags",
                     "items": {
                         "title": "Column Mapping",
                         "x-name": "column_mapping",
@@ -141,20 +123,27 @@
                                 "title": "Source Column",
                                 "x-name": "source_column",
                                 "x-hidden": false,
-                                "type": "string"
+                                "type": "string",
+                                "description": "Column name or index (0-based) in the CSV file"
                             },
                             "tag_name": {
                                 "title": "Tag Name",
                                 "x-name": "tag_name",
                                 "x-hidden": false,
-                                "type": "string"
+                                "type": "string",
+                                "description": "Doover tag name to publish this value as"
                             },
                             "data_type": {
+                                "enum": [
+                                    "number",
+                                    "integer",
+                                    "boolean",
+                                    "string"
+                                ],
                                 "title": "Data Type",
                                 "x-name": "data_type",
                                 "x-hidden": false,
                                 "type": "string",
-                                "enum": ["number", "integer", "boolean", "string"],
                                 "default": "number"
                             },
                             "scale_factor": {
@@ -187,27 +176,41 @@
                             }
                         },
                         "additionalElements": true,
-                        "required": ["source_column", "tag_name"]
+                        "required": [
+                            "source_column",
+                            "tag_name"
+                        ]
                     }
                 },
-                "process_mode": {
+                "processing_mode": {
+                    "enum": [
+                        "latest_row",
+                        "all_new_rows",
+                        "all_rows"
+                    ],
                     "title": "Processing Mode",
-                    "x-name": "process_mode",
+                    "x-name": "processing_mode",
                     "x-hidden": false,
                     "type": "string",
-                    "enum": ["latest_row", "all_new_rows", "all_rows"],
-                    "default": "all_new_rows",
-                    "description": "How to process rows from the CSV file"
+                    "default": "all_new_rows"
                 }
             },
             "additionalElements": true,
             "required": [
-                "dv_proc_subscriptions",
-                "dv_proc_schedules",
                 "ftp_host",
                 "file_path",
                 "column_mappings"
             ]
-        }
+        },
+        "id": "149737541686296076",
+        "organisation_id": null,
+        "code_repo_id": null,
+        "container_registry_profile_id": null,
+        "repo_branch": "main",
+        "image_name": null,
+        "staging_config": {},
+        "export_config_command": null,
+        "run_command": null,
+        "lambda_arn": null
     }
 }
