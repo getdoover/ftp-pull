@@ -1,0 +1,203 @@
+{
+    "deployment_package_dir": "src/",
+    "processor_deployments": {
+        "processors": [
+            {
+                "name": "ftp_data_pull",
+                "processor_package_dir": "ftp_data_pull/"
+            }
+        ],
+        "tasks": [
+            {
+                "name": "on_fetch",
+                "processor_name": "ftp_data_pull",
+                "task_config": {
+                    "message_type": "FETCH"
+                },
+                "min_time_between_invocations": 300,
+                "subscriptions": [
+                    {
+                        "channel_name": "trigger_fetch",
+                        "is_active": true
+                    }
+                ]
+            },
+            {
+                "name": "on_deploy",
+                "processor_name": "ftp_data_pull",
+                "task_config": {
+                    "message_type": "DEPLOY"
+                },
+                "subscriptions": [
+                    {
+                        "channel_name": "deployments",
+                        "is_active": true
+                    }
+                ]
+            }
+        ]
+    },
+    "deployment_channel_messages": [
+        {
+            "channel_name": "ui_cmds",
+            "channel_message": {}
+        },
+        {
+            "channel_name": "ui_state",
+            "channel_message": {
+                "state": null
+            },
+            "save_log": false
+        },
+        {
+            "channel_name": "deployments",
+            "channel_message": {
+                "new_deployment": true
+            }
+        },
+        {
+            "channel_name": "trigger_fetch",
+            "channel_message": {
+                "trigger": true
+            }
+        }
+    ],
+    "ftp_data_pull": {
+        "name": "ftp_data_pull",
+        "display_name": "FTP Data Pull",
+        "type": "PRO",
+        "visibility": "PRI",
+        "allow_many": true,
+        "description": "Periodically pulls CSV data from an FTP server and publishes mapped values to Doover tags",
+        "long_description": "README.md",
+        "depends_on": [],
+        "owner_org_key": "",
+        "handler": "src.ftp_data_pull",
+        "lambda_config": {
+            "Runtime": "python3.13",
+            "Timeout": 300,
+            "MemorySize": 128,
+            "Handler": "src.ftp_data_pull"
+        },
+        "config_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "",
+            "title": "FTP Data Pull Config",
+            "type": "object",
+            "properties": {
+                "ftp_host": {
+                    "title": "FTP Host",
+                    "type": "string",
+                    "description": "FTP server hostname or IP address"
+                },
+                "ftp_port": {
+                    "title": "FTP Port",
+                    "type": "integer",
+                    "default": 21
+                },
+                "ftp_username": {
+                    "title": "FTP Username",
+                    "type": "string",
+                    "default": "anonymous"
+                },
+                "ftp_password": {
+                    "title": "FTP Password",
+                    "type": "string",
+                    "default": ""
+                },
+                "ftp_use_tls": {
+                    "title": "Use FTP/TLS",
+                    "type": "boolean",
+                    "default": false
+                },
+                "ftp_passive": {
+                    "title": "Passive Mode",
+                    "type": "boolean",
+                    "default": true
+                },
+                "file_path": {
+                    "title": "File Path",
+                    "type": "string",
+                    "description": "Path to file on the FTP server"
+                },
+                "csv_delimiter": {
+                    "title": "CSV Delimiter",
+                    "type": "string",
+                    "default": ","
+                },
+                "csv_has_header": {
+                    "title": "CSV Has Header Row",
+                    "type": "boolean",
+                    "default": true
+                },
+                "csv_skip_rows": {
+                    "title": "Skip Rows",
+                    "type": "integer",
+                    "default": 0
+                },
+                "timestamp_column": {
+                    "title": "Timestamp Column",
+                    "type": "string",
+                    "default": ""
+                },
+                "timestamp_format": {
+                    "title": "Timestamp Format",
+                    "type": "string",
+                    "default": ""
+                },
+                "column_mappings": {
+                    "title": "Column Mappings",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "source_column": {
+                                "title": "Source Column",
+                                "type": "string"
+                            },
+                            "tag_name": {
+                                "title": "Tag Name",
+                                "type": "string"
+                            },
+                            "data_type": {
+                                "title": "Data Type",
+                                "type": "string",
+                                "enum": ["number", "integer", "boolean", "string"],
+                                "default": "number"
+                            },
+                            "scale_factor": {
+                                "title": "Scale Factor",
+                                "type": "number",
+                                "default": 1.0
+                            },
+                            "offset": {
+                                "title": "Offset",
+                                "type": "number",
+                                "default": 0.0
+                            },
+                            "precision": {
+                                "title": "Precision",
+                                "type": "integer",
+                                "default": 2
+                            },
+                            "unit": {
+                                "title": "Unit",
+                                "type": "string",
+                                "default": ""
+                            }
+                        },
+                        "required": ["source_column", "tag_name"]
+                    }
+                },
+                "process_mode": {
+                    "title": "Processing Mode",
+                    "type": "string",
+                    "enum": ["latest_row", "all_new_rows", "all_rows"],
+                    "default": "all_new_rows"
+                }
+            },
+            "required": ["ftp_host", "file_path", "column_mappings"],
+            "additionalElements": true
+        }
+    }
+}

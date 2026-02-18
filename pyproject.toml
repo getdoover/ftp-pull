@@ -1,0 +1,22 @@
+[project]
+name = "ftp-data-pull"
+version = "0.1.0"
+description = "Doover processor that periodically pulls data from FTP servers and maps CSV columns to Doover tags"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydoover>=0.4.13",
+]
+
+[project.scripts]
+export-config = "ftp_data_pull.app_config:export"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+    "pytest-asyncio>=0.26.0",
+]
